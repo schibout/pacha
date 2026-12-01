@@ -12,6 +12,7 @@ Appelé par CapAppro_CENTRAL.py, une fois par projet.
 """
 import argparse
 import csv
+import html
 import locale
 import logging
 import math
@@ -63,6 +64,30 @@ class ArretTraitement(Exception):
 # =============================================================================
 #                       FONCTIONS SANS EFFET DE BORD
 # =============================================================================
+def ech(valeur):
+    """Echappe une valeur variable avant de l'insérer dans le HTML d'un mail."""
+    return html.escape(str(valeur))
+
+
+def texte_brut(message_html):
+    """Version sans balises d'un message HTML, pour les logs et la console."""
+    return html.unescape(re.sub(r"<[^>]+>", " ", message_html))
+
+
+def est_nom_simple(nom):
+    """
+    Vrai si `nom` est un simple nom de fichier : ni dossier, ni '..', ni guillemet,
+    ni caractère de contrôle. Les noms viennent du classeur lanceur et du Drive :
+    ils servent à construire des chemins et la commande passée à sqlplus.
+    """
+    nom = str(nom)
+    if nom.strip(". ") == "":
+        return False
+    if any(ord(c) < 32 for c in nom) or any(c in nom for c in '<>:"/\\|?*'):
+        return False
+    return os.path.basename(nom) == nom
+
+
 def lire_sql(chemin, encodage_secours):
     """Lit un fichier SQL en UTF-8 (avec ou sans BOM), UTF-16, sinon dans l'encodage de secours."""
     brut = Path(chemin).read_bytes()
@@ -253,13 +278,13 @@ class Execution:
     def erreur(self, message_html, detail=""):
         """Enregistre une erreur : elle figurera dans le mail et mettra le projet en KO."""
         self.erreurs.append(message_html)
-        logging.error(re.sub(r"<[^>]+>", " ", message_html) + (("\n" + detail) if detail else ""))
-        print("[ERROR]", re.sub(r"<[^>]+>", " ", message_html), detail)
+        logging.error(texte_brut(message_html) + (("\n" + detail) if detail else ""))
+        print("[ERROR]", texte_brut(message_html), detail)
 
     def avertir(self, message_html):
         self.avertissements.append(message_html)
-        logging.warning(re.sub(r"<[^>]+>", " ", message_html))
-        print("[AVERTISSEMENT]", re.sub(r"<[^>]+>", " ", message_html))
+        logging.warning(texte_brut(message_html))
+        print("[AVERTISSEMENT]", texte_brut(message_html))
 
     def objet(self, cle):
         return self.cfg.get("mail", cle).format(
@@ -314,7 +339,7 @@ class Execution:
             }
             self.type_bdd = self.connexion["TYPE"]
         except ErreurConfiguration as err:
-            self.erreur("ERROR lecture du fichier de configuration.<br>" + str(err) + "<br>")
+            self.erreur("ERROR lecture du fichier de configuration.<br>" + ech(err) + "<br>")
             raise ArretTraitement()
 
     def creer_moteur(self):
@@ -355,7 +380,7 @@ class Execution:
         except Exception as err:
             self.erreur(
                 "<br><b>Error Configuration</b> : <br>Erreur dans la préparation de la connexion "
-                "à la base de données.<br>" + str(err) + "<br>"
+                "à la base de données.<br>" + ech(err) + "<br>"
             )
             raise ArretTraitement()
 
@@ -380,8 +405,8 @@ class Execution:
                 self.drive_entree.download_fileById(id_lanceur, folder_path=self.dossier_requetes)
             except Exception as err:
                 self.erreur(
-                    "<br><b>Error</b> : Le Fichier <b>" + str(lanceur)
-                    + "</b> n'a pas pu être téléchargé depuis le drive.<br>" + str(err) + "<br>"
+                    "<br><b>Error</b> : Le Fichier <b>" + ech(lanceur)
+                    + "</b> n'a pas pu être téléchargé depuis le drive.<br>" + ech(err) + "<br>"
                 )
                 raise ArretTraitement()
 
@@ -412,7 +437,7 @@ class Execution:
                     logging.error("Envoi du mail des fichiers manquants impossible\n" + str(err))
                 self.erreur(
                     "Les fichiers suivants sont manquants sur le drive<br><b>"
-                    + liste.replace("\n", "<br>") + "</b><br>"
+                    + ech(liste).replace("\n", "<br>") + "</b><br>"
                 )
 
             presents = jointure.loc[jointure["_merge"] == "both"].drop(columns=["_merge"])
@@ -421,6 +446,25 @@ class Execution:
             type_script = cfg.get("lanceur", "type_script").lower()
             a_traiter = presents.loc[types.isin([type_export, type_script])]
 
+            # Ces noms servent à construire des chemins et la commande sqlplus :
+            # seuls de simples noms de fichier sont acceptés.
+            valides = [
+                est_nom_simple(l[col_nom])
+                and (est_vide(l[col_sortie]) or est_nom_simple(str(l[col_sortie]).strip()))
+                for _, l in a_traiter.iterrows()
+            ]
+            refuses = [
+                f"{l[col_nom]} -> {l[col_sortie]}"
+                for (_, l), valide in zip(a_traiter.iterrows(), valides) if not valide
+            ]
+            if refuses:
+                self.erreur(
+                    "<br><b>Error</b> : lignes ignorées, nom de requête ou de fichier de sortie invalide "
+                    "(dossier, '..', guillemet ou caractère interdit)<br>- "
+                    + "<br>- ".join(ech(r) for r in refuses) + "<br>"
+                )
+            a_traiter = a_traiter.loc[valides]
+
             try:
                 self.drive_entree.downloadDocuments(
                     a_traiter["id"].to_list(), a_traiter["name"].to_list(), self.dossier_requetes
@@ -428,7 +472,7 @@ class Execution:
             except Exception as err:
                 self.erreur(
                     "<br><b>Error</b> : Erreur lors du téléchargement des fichiers de requêtes<br>"
-                    + str(err) + "<br>"
+                    + ech(err) + "<br>"
                 )
                 raise ArretTraitement()
             telecharges = set(os.listdir(self.dossier_requetes))
@@ -436,7 +480,7 @@ class Execution:
             if absents:
                 self.erreur(
                     "<br><b>Error</b> : Erreur lors du téléchargement des fichiers de requêtes<br>- "
-                    + "<br>- ".join(absents) + "<br>"
+                    + "<br>- ".join(ech(a) for a in absents) + "<br>"
                 )
 
             # Ordre du classeur lanceur.
@@ -456,7 +500,7 @@ class Execution:
         except Exception as err:
             self.erreur(
                 "<br><u> - Error Google DRIVE - </u><br> Une Erreur est survenue pendant la phase "
-                "de récupération des fichiers sur le DRIVE<br>" + str(err) + "<br>"
+                "de récupération des fichiers sur le DRIVE<br>" + ech(err) + "<br>"
             )
             raise ArretTraitement()
 
@@ -534,8 +578,8 @@ class Execution:
             self.bilan.append((nom, "OK", "-", "-"))
         except Exception as err:
             self.erreur(
-                "<br>[ERROR] lancement du script : <b>" + nom + "</b><br>"
-                + str(err).replace("\n", "<br>") + "<br>"
+                "<br>[ERROR] lancement du script : <b>" + ech(nom) + "</b><br>"
+                + ech(err).replace("\n", "<br>") + "<br>"
             )
             self.bilan.append((nom, "KO", "-", "-"))
             self.copier_pour_debug()
@@ -563,6 +607,8 @@ class Execution:
         debut = time.time()
         try:
             sortie = nom_horodate(ligne["sortie"], ligne["horodatage"]) if ligne["horodatage"] else ligne["sortie"]
+            if not est_nom_simple(sortie):
+                raise ValueError(f"Nom de fichier de sortie invalide : '{sortie}'")
             res["sortie"] = sortie
             extension = os.path.splitext(sortie)[1].lstrip(".").lower()
             res["chemin"] = os.path.join(self.dossier_sortie, sortie)
@@ -579,7 +625,7 @@ class Execution:
             if extension not in ("csv", "xlsx"):
                 res["local"] = "KO"
                 res["erreurs"].append(
-                    "<br>Error  Requête  - <b>" + nom + "</b><br>Le fichier de sortie ne correspond "
+                    "<br>Error  Requête  - <b>" + ech(nom) + "</b><br>Le fichier de sortie ne correspond "
                     "à aucun des formats attendus, 'csv|xlsx'.<br>"
                 )
                 return res
@@ -611,11 +657,11 @@ class Execution:
         except Exception as err:
             if res["requete"] != "OK":
                 res["requete"] = "KO"
-                res["erreurs"].append("<br>Error  Requête  - <b>" + nom + "</b><br>" + str(err) + "<br>")
+                res["erreurs"].append("<br>Error  Requête  - <b>" + ech(nom) + "</b><br>" + ech(err) + "<br>")
             else:
                 res["local"] = "KO"
                 res["erreurs"].append(
-                    "<br>[ERROR] Enregistrement du fichier  - <b>" + nom + "</b><br>" + str(err) + "<br>"
+                    "<br>[ERROR] Enregistrement du fichier  - <b>" + ech(nom) + "</b><br>" + ech(err) + "<br>"
                 )
         return res
 
@@ -694,8 +740,8 @@ class Execution:
                 if essai < tentatives:
                     time.sleep(pause * essai)
         self.erreur(
-            "<br>[ERROR] Upload du fichier sur le drive - <b>" + res["sortie"] + "</b><br>"
-            + str(derniere_erreur) + "<br>"
+            "<br>[ERROR] Upload du fichier sur le drive - <b>" + ech(res["sortie"]) + "</b><br>"
+            + ech(derniere_erreur) + "<br>"
         )
         return False
 
@@ -716,8 +762,8 @@ class Execution:
                 if essai < tentatives:
                     time.sleep(pause * essai)
         message = (
-            "<br>Copie du fichier sur le DataViz en échec - <b>" + res["sortie"] + "</b><br>"
-            + str(derniere_erreur) + "<br>"
+            "<br>Copie du fichier sur le DataViz en échec - <b>" + ech(res["sortie"]) + "</b><br>"
+            + ech(derniere_erreur) + "<br>"
         )
         if cfg.get_bool("dataviz", "bloquant"):
             self.erreur(message)
@@ -735,7 +781,7 @@ class Execution:
                 corps = "<html><body><!--TABLEAU--><!--AVERTISSEMENTS--><!--ERREURS--></body></html>"
             tableau = ""
             if self.bilan:
-                tableau = pd.DataFrame(self.bilan, columns=COLONNES_BILAN).to_html(escape=False, index=False)
+                tableau = pd.DataFrame(self.bilan, columns=COLONNES_BILAN).to_html(escape=True, index=False)
             avertissements = ""
             if self.avertissements:
                 avertissements = "<p>Avertissement(s) sans incidence sur le statut :</p>" + "".join(self.avertissements)
@@ -754,7 +800,7 @@ class Execution:
             )
             self.mail.sendMail(self.destinataires, objet, corps, msgToCC=self.copie)
         except Exception as err:
-            self.erreur("Envoi du mail de fin impossible.<br>" + str(err) + "<br>")
+            self.erreur("Envoi du mail de fin impossible.<br>" + ech(err) + "<br>")
 
     def alerter_expiration(self):
         try:
@@ -766,13 +812,13 @@ class Execution:
                 logging.info(f"Projet [{self.projet}] date d'expiration dépassée : {texte}")
                 corps = (
                     "<html><body><p>Bonjour,</p>"
-                    f"<p>les requêtes du projet <b>{self.projet}</b> ont été exécutées mais ont une date "
+                    f"<p>les requêtes du projet <b>{ech(self.projet)}</b> ont été exécutées mais ont une date "
                     "d'expiration dépassant la date fixée dans le fichier de lancement "
                     f"<b>{echeance.strftime('%d/%m/%Y')}</b>.</p><p>Team RPA</p></body></html>"
                 )
                 self.mail.sendMail(self.destinataires, self.objet("objet_expiration"), corps, msgToCC=self.copie)
         except Exception as err:
-            self.erreur("Erreur rencontrée dans l'envoi du mail de requêtes expirées.<br>" + str(err) + "<br>")
+            self.erreur("Erreur rencontrée dans l'envoi du mail de requêtes expirées.<br>" + ech(err) + "<br>")
 
     # ------------------------------------------------------------------
     def historiser(self, duree):
@@ -812,7 +858,7 @@ class Execution:
             numero = re.search(r"!\$?[A-Za-z]+\$?(\d+)", plage) or re.search(r"\w(\d+):\w\d+", plage)
             index_ligne = int(numero.group(1)) - 1
         except Exception as err:
-            self.erreur("Mise à jour de l'historique d'exécution impossible.<br>" + str(err) + "<br>")
+            self.erreur("Mise à jour de l'historique d'exécution impossible.<br>" + ech(err) + "<br>")
             return
 
         try:
@@ -873,7 +919,7 @@ class Execution:
         except ArretTraitement:
             pass
         except Exception as err:
-            self.erreur("<br>[ERROR] Erreur inattendue pendant le traitement<br>" + str(err) + "<br>")
+            self.erreur("<br>[ERROR] Erreur inattendue pendant le traitement<br>" + ech(err) + "<br>")
 
         duree = formater_duree(time.time() - debut)
         logging.info("Temps total de traitement des différents EXPORTS : [" + duree + "]")
@@ -907,7 +953,7 @@ def main(argv=None, bibliotheques=None, moteur=None):
         return 2
     code = execution.lancer()
     if execution.erreurs:
-        texte = re.sub(r"<[^>]+>", " ", "\n".join(execution.erreurs))
+        texte = texte_brut("\n".join(execution.erreurs))
         print("Des erreurs ont eu lieu pendant l'exécution du script :\n" + texte, file=sys.stderr)
     return code
 

@@ -510,3 +510,45 @@ def test_central_delai_depasse(banc):
 
     assert C.main(chemin_config=banc.ini, executer=trop_long) == 1
     assert "Durée maximale dépassée (5 s)" in banc.mails("erreur_robot")[0]["corps"]
+
+
+# =============================================================================
+#                    NOMS DE FICHIERS ET CONTENU DES MAILS
+# =============================================================================
+@pytest.mark.parametrize("nom, attendu", [
+    ("SQL_En COURS AP CSP(1).sql", True),
+    ("4. SQL_Encours_AP_CSP_0210_Optimisé.sql", True),
+    ("export.csv", True),
+    ("..\\ailleurs.csv", False),
+    ("../ailleurs.csv", False),
+    ("C:\\Windows\\x.csv", False),
+    ("..", False),
+    ("", False),
+    ('a".sql', False),
+    ("a\nHOST calc.sql", False),
+])
+def test_nom_simple(nom, attendu):
+    assert G.est_nom_simple(nom) is attendu
+
+
+def test_noms_dangereux_refuses(banc):
+    banc.lanceur([
+        ("factures.sql", "export", "oui", "..\\..\\hors_dossier.csv", None),
+        ("factures.sql", "export", "oui", "horodate.csv", "/../YYYY"),
+        ("factures.sql", "export", "oui", "ok.csv", None),
+    ])
+    assert banc.generique() == 1
+    assert (banc.drive / "SORTIE" / "ok.csv").is_file()
+    assert not list(banc.tmp.rglob("hors_dossier.csv"))
+    assert not list(banc.tmp.rglob("horodate*"))
+    corps = banc.mails()[-1]["corps"]
+    assert "hors_dossier.csv" in corps and "invalide" in corps
+
+
+def test_valeurs_echappees_dans_les_mails(banc):
+    banc.sql("ko.sql", "select '<script>x</script>' from table_absente;")
+    banc.lanceur([("ko.sql", "export", "oui", "ko.csv", None)])
+    assert banc.generique(ProjectName="Projet <b>gras</b>", requestExpirationDate="01/01/2020") == 1
+    fin, alerte = banc.mails()[-2:]
+    assert "<script>" not in fin["corps"] and "&lt;script&gt;" in fin["corps"]
+    assert "<b>gras</b>" not in alerte["corps"] and "&lt;b&gt;gras" in alerte["corps"]

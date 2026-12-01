@@ -68,6 +68,11 @@ variable d'environnement `CAPAPPRO_CONFIG` avec son chemin complet.
   configuration ou la connexion échoue.
 - **Excel** : une erreur d'écriture d'un fichier `.xlsx` est maintenant signalée ; elle était
   ignorée et le fichier marqué OK.
+- **Noms de fichiers** : dans le classeur lanceur, un nom de requête ou de fichier de sortie
+  contenant un dossier, `..`, un guillemet ou un caractère interdit par Windows est refusé.
+  La ligne est ignorée et signalée dans le mail. Espaces, accents et parenthèses restent admis.
+- **Mails** : les noms et messages d'erreur insérés dans les mails sont échappés ; un texte
+  contenant `<` ou `&` s'affiche tel quel au lieu d'être interprété comme du HTML.
 - **Statut** : `KO` au lieu de `K0` (avec un zéro) pour un upload en échec.
 - **Dépendances retirées** : `fire`, `python-magic`, `pylibrary`.
 

@@ -1,0 +1,10 @@
+# Connexions aux bases (hôtes, utilisateurs, mots de passe) : jamais dans git
+scripts/config_connexions.ini
+
+# Fichiers verrous d'Excel
+~$*
+
+# Python
+__pycache__/
+.pytest_cache/
+*.pyc

@@ -1,0 +1,23 @@
+#	---------------------------------------------------------------------
+#	CONNEXIONS AUX BASES DE DONNEES - MODELE
+#	---------------------------------------------------------------------
+#	Copier ce fichier en config_connexions.ini (non versionné) et renseigner
+#	les valeurs. Le nom de section est celui de la colonne "config" de
+#	l'ordonnanceur central.
+#	Un caractère dollar dans un mot de passe s'écrit $$
+
+[config_oracle_finance]
+BASE_URL = hote.de.la.base
+BASE_PORT = 1521
+BASE_SERVICE_NAME = nom_du_service
+TYPE = ORACLE
+DB_USER = utilisateur
+DB_PASSWORD = mot_de_passe
+
+[config_oracle_test]
+BASE_URL = hote.de.la.base.de.test
+BASE_PORT = 1521
+BASE_SERVICE_NAME = nom_du_service
+TYPE = ORACLE
+DB_USER = utilisateur
+DB_PASSWORD = mot_de_passe

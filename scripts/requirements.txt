@@ -1,0 +1,13 @@
+# Moteur (CapAppro_CENTRAL.py, CapAppro_GENERIQUE_EXECUTION.py)
+pandas
+SQLAlchemy
+cx_Oracle
+openpyxl
+XlsxWriter
+python-dateutil
+# pyodbc : uniquement pour une configuration de TYPE = SQLSERVER
+# Les bibliothèques internes gdrive et gmail sont lues dans [chemins] bibliotheques.
+
+# Tests
+pytest
+lxml

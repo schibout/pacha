@@ -1,0 +1,61 @@
+﻿"commande";"uo";"date_commande";"fournisseur";"motif"
+"BC1115819";"DSW0001";"15/01/2024 16:09:13";"FRA01390 - SYSTEMAIR SA";"ERREUR ANNULATION COMMANDE : Document numéro BC1115819 :
+L'action d'annulation au niveau HEADER n'est pas valide pour ce document.
+ (ACTION=CANCEL)"
+"BC1178903";"DLS0034";"27/02/2024 10:09:32";"FRA37390 - DEMS";"ERREUR ANNULATION COMMANDE : Document numéro BC1178903 :
+L'action d'annulation au niveau HEADER n'est pas valide pour ce document.
+ (ACTION=CANCEL)"
+"BC1265677";"DEW0001";"03/05/2024 08:37:18";"FRA69330 - ATLANTIC CLIMATISATION ET TRAITEMENT D'AIR COMMERCE";"ERREUR ANNULATION COMMANDE : Document numéro BC1265677 :
+L'action d'annulation au niveau HEADER n'est pas valide pour ce document.
+ (ACTION=CANCEL)"
+"BC1403213";"DCW0376";"30/08/2024 13:43:49";"FRA63220 - COMPTE R";"ERREUR ANNULATION COMMANDE : Document numéro BC1403213 :
+L'action d'annulation au niveau HEADER n'est pas valide pour ce document.
+ (ACTION=CANCEL)"
+"BC1404372";"DRW0167";"02/09/2024 11:39:55";"FRA94370 - ORONA ILE DE FRANCE";"ERREUR ANNULATION COMMANDE : Document numéro BC1404372 :
+L'action d'annulation au niveau HEADER n'est pas valide pour ce document.
+ (ACTION=CANCEL)"
+"BC1528942";"DLS0001";"03/12/2024 08:15:21";"FRA72000 - LH DEPANNAGE";"ERREUR ANNULATION COMMANDE : Document numéro BC1528942 :
+L'action d'annulation au niveau HEADER n'est pas valide pour ce document.
+ (ACTION=CANCEL)"
+"BC1693849";"DNA0001";"01/04/2025 09:32:46";"FRA86361 - SA DESCHAMPS LATHUS";"La commande ne peut pas être mise à jour car elle est au statut : DEFINITIVEMENT FERME"
+"BC1744758";"DNA0001";"13/05/2025 14:01:17";"FRA86361 - SA DESCHAMPS LATHUS";"La commande ne peut pas être mise à jour car elle est au statut : DEFINITIVEMENT FERME"
+"BC1864263";"DLS0001";"14/08/2025 13:04:56";"FRA77181 - BELIMO";"ERREUR ANNULATION COMMANDE : Document numéro BC1864263 :
+L'action d'annulation au niveau HEADER n'est pas valide pour ce document.
+ (ACTION=CANCEL)"
+"BC1885972";"DLS0001";"04/09/2025 14:33:59";"FRA85290 - ESME SOLUTIONS";"Aucune ligne de commande n'est rattachée à cette entête."
+"BC1885972";"DLS0001";"04/09/2025 14:33:59";"FRA85290 - ESME SOLUTIONS";"Ligne 1/7480570 : Annulation impossible car la quantité facturée n'est pas égale à 0."
+"BC1885972";"DLS0001";"04/09/2025 14:33:59";"FRA85290 - ESME SOLUTIONS";"Ligne 1/7480570 : Annulation impossible car la quantité réceptionnée n'est pas égale à 0."
+"BC1899678";"DLS0001";"15/09/2025 16:13:10";"FRA44119 - NORD LOIRE ISOLATION";"ERREUR ANNULATION COMMANDE : Document numéro BC1899678 :
+L'action d'annulation au niveau HEADER n'est pas valide pour ce document.
+ (ACTION=CANCEL)"
+"BC1940754";"DMS0001";"13/10/2025 12:39:35";"FRA69700BEA - AER";"La ligne d'article ne peut pas être mise à jour car elle est partiellement ou totalement réceptionnée."
+"BC1940754";"DMS0001";"13/10/2025 12:39:35";"FRA69700BEA - AER";"La ligne de frais ou d'article ne peut pas être mise à jour car elle est partiellement ou totalement facturée."
+"BC1955711";"DMS0001";"22/10/2025 12:31:39";"FRA51432 - COMPTOIR GENERAL DE ROBINETTERIE";"ERREUR MISE A JOUR ENTETE : Impossible de récupérer l'Id du document joint du Bon de commande"
+"BC1955832";"DEW0001";"22/10/2025 13:02:20";"FRA08400 - DUPUY";"ERREUR MISE A JOUR ENTETE : Impossible de récupérer l'Id du document joint du Bon de commande"
+"BC1985219";"DCW0001";"13/11/2025 13:45:41";"FRA25460 - ASSISTANCE ET TRAVAUX POUR L INDUSTRIE ET LES COLLECTIVITES";"La ligne d'article ne peut pas être mise à jour car elle est partiellement ou totalement réceptionnée."
+"BC1985219";"DCW0001";"13/11/2025 13:45:41";"FRA25460 - ASSISTANCE ET TRAVAUX POUR L INDUSTRIE ET LES COLLECTIVITES";"La ligne de frais ou d'article ne peut pas être mise à jour car elle est partiellement ou totalement facturée."
+"BC1986570";"DLS0001";"14/11/2025 08:07:30";"FRA59653 - HAGHEBAERT & FREMAUX VILLENEUVE D'ASCQ";"PO_HEADERS_INTERFACE : Erreur : Le numéro de document doit avoir une valeur unique. La valeur BC1986570 existe déjà."
+"BC1992292";"DNA0001";"18/11/2025 13:07:10";"FRA46100 - SARL LOCAVENTE";"La ligne d'article ne peut pas être mise à jour car elle est partiellement ou totalement réceptionnée."
+"BC1992292";"DNA0001";"18/11/2025 13:07:10";"FRA46100 - SARL LOCAVENTE";"La ligne de frais ou d'article ne peut pas être mise à jour car elle est partiellement ou totalement facturée."
+"BC2017523";"DCW0001";"04/12/2025 16:12:12";"FRA10600 - PREVOT-SMETA";"La ligne d'article ne peut pas être mise à jour car elle est partiellement ou totalement réceptionnée."
+"BC2018772";"DOS0119";"05/12/2025 13:05:32";"FRA76460 - SODEC INDUSTRIE";"La quantité commandée doit être supérieure à 0."
+"BC2019518";"DMS0001";"05/12/2025 15:43:04";"FRA60031 - RS COMPONENTS SAS";"Le matricule de l'acheteur remi.soust n'existe pas en tant qu'employé dans Oracle."
+"BC2019518";"DMS0001";"05/12/2025 15:43:04";"FRA60031 - RS COMPONENTS SAS";"Le matricule du demandeur de la DA remi.soust ne correspond pas à un employé dans Oracle."
+"BC2019536";"DOS0119";"05/12/2025 15:48:46";"FRA76460 - SODEC INDUSTRIE";"La quantité commandée doit être supérieure à 0."
+"BC2021348";"DNA0514";"08/12/2025 13:53:49";"FRA06205 - WIT";"La quantité commandée doit être supérieure à 0."
+"BC2025528";"DNA0001";"10/12/2025 11:27:54";"FRA31770 - SOFINTHER";"La valeur j.h fournie pour le champ unité de mesure n'est pas valide."
+"BC2026346";"DRW0551";"10/12/2025 15:24:35";"FRA01000JAC - REXEL FRANCE";"La valeur j.h fournie pour le champ unité de mesure n'est pas valide."
+"BC279962";"DLS0001";"01/03/2022 16:03:16";"FRA49484 - DALKIA FROID SOLUTIONS";"ERREUR ANNULATION COMMANDE : Document numéro BC279962 :
+L'action d'annulation au niveau HEADER n'est pas valide pour ce document.
+ (ACTION=CANCEL)"
+"BC410303";"DOS0119";"16/06/2022 13:28:47";"FRA57070 - APAVE ALSACIENNE SAS";"ERREUR ANNULATION COMMANDE : Document numéro BC410303 :
+L'action d'annulation au niveau HEADER n'est pas valide pour ce document.
+ (ACTION=CANCEL)"
+"BC429330";"DOS0119";"01/07/2022 13:32:20";"FRA57070 - APAVE ALSACIENNE SAS";"ERREUR ANNULATION COMMANDE : Document numéro BC429330 :
+L'action d'annulation au niveau HEADER n'est pas valide pour ce document.
+ (ACTION=CANCEL)"
+"ST1801503";"DNA0001";"26/06/2025 15:04:23";"FRA94320 - SOCIETE DAPPLICATION ET D INGENIERIE INDUSTRIELLE ET INFORMATIQUE-SA3I";"Aucune ligne de commande n'est rattachée à cette entête."
+"ST1801503";"DNA0001";"26/06/2025 15:04:23";"FRA94320 - SOCIETE DAPPLICATION ET D INGENIERIE INDUSTRIELLE ET INFORMATIQUE-SA3I";"Ligne 1/7154332 : Annulation impossible car la quantité facturée n'est pas égale à 0."
+"ST1801503";"DNA0001";"26/06/2025 15:04:23";"FRA94320 - SOCIETE DAPPLICATION ET D INGENIERIE INDUSTRIELLE ET INFORMATIQUE-SA3I";"Ligne 1/7154332 : Annulation impossible car la quantité réceptionnée n'est pas égale à 0."
+"ST1801503";"DNA0001";"26/06/2025 15:04:23";"FRA94320 - SOCIETE DAPPLICATION ET D INGENIERIE INDUSTRIELLE ET INFORMATIQUE-SA3I";"Ligne 2/7154333 : Annulation impossible car la quantité facturée n'est pas égale à 0."
+"ST1801503";"DNA0001";"26/06/2025 15:04:23";"FRA94320 - SOCIETE DAPPLICATION ET D INGENIERIE INDUSTRIELLE ET INFORMATIQUE-SA3I";"Ligne 2/7154333 : Annulation impossible car la quantité réceptionnée n'est pas égale à 0."

@@ -1,0 +1,1 @@
+select invoice_id, hold_id from ap_holds_all where hold_lookup_code ='Blocage Fres RIB'

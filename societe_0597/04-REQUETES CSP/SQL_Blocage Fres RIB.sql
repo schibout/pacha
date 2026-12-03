@@ -1,0 +1,2 @@
+select invoice_id, hold_id from ap_holds_all where hold_lookup_code ='Blocage Fres RIB'
+and EXISTS (select 1 from ap_invoices_all aia0597, gl_code_combinations gcc0597 where aia0597.invoice_id = ap_holds_all.invoice_id and gcc0597.code_combination_id = aia0597.accts_pay_code_combination_id and gcc0597.segment1 = '0597') /* FILTRE SOCIETE 0597 */

@@ -1,0 +1,18 @@
+    WITH holds AS ( SELECT invoice_id, MIN(hold_date) AS date_mise_litige, COUNT(DISTINCT hold_id) AS a FROM ap_holds_all WHERE hold_lookup_code = 'En litige Quantité REC' AND release_reason IS NULL GROUP BY invoice_id ), po_counts AS ( SELECT invoice_id, COUNT(DISTINCT po_header_id || po_line_id) AS b FROM ap_invoice_lines_all WHERE po_header_id IS NOT NULL AND NVL(discarded_flag, 'N') <> 'Y' AND NVL(cancelled_flag, 'N') <> 'Y' GROUP BY invoice_id ), tax_info AS ( SELECT invoice_id, COUNT(DISTINCT tax_rate_code) AS c, MAX(tax_rate_code) AS e, MAX(tax_rate) AS tax_rate FROM ap_invoice_lines_all WHERE line_type_lookup_code = 'TAX' AND NVL(discarded_flag, 'N') <> 'Y' AND NVL(cancelled_flag, 'N') <> 'Y' GROUP BY invoice_id ), item_amounts AS ( SELECT aila.invoice_id, SUM(aila.amount) AS item_total FROM ap_invoice_lines_all aila WHERE aila.line_type_lookup_code = 'ITEM' AND NOT EXISTS ( SELECT 1 FROM ap_holds_all aha2 JOIN po_lines_all pl ON pl.po_line_id = aila.po_line_id JOIN po_line_locations_all pll ON pll.po_line_id = pl.po_line_id WHERE aha2.LINE_LOCATION_ID = pll.LINE_LOCATION_ID AND aha2.hold_lookup_code = 'En litige Quantité REC' AND aha2.release_reason IS NULL ) GROUP BY aila.invoice_id ), paiement_possible AS ( SELECT aia.invoice_id, CASE WHEN NVL(po.b, 0) - NVL(h.a, 0) > 0 THEN 'Oui' ELSE 'Non' END AS paiement_partiel_possible FROM ap_invoices_all aia LEFT JOIN po_counts po ON po.invoice_id = aia.invoice_id LEFT JOIN holds h ON h.invoice_id = aia.invoice_id ) SELECT houa.name AS UO,
+    aia.invoice_id AS INVOICE_ID,
+    aia.invoice_num AS INVOICE_NUM,
+    asp.vendor_name AS VENDOR_NAME,
+    asp.segment1 AS NUMERO_FOURNISSEUR,
+    apsa.vendor_site_code AS VENDOR_SITE_CODE,
+    aia.invoice_date AS DATE_FACTURE,
+    aia.amount_paid AS MONTANT_PAYE_FACTURE,
+    aps.due_date AS DATE_ECHEANCE_FACTURE,
+    h.date_mise_litige AS DATE_MISE_LITIGE,
+    h.a AS NB_BLOCAGES_QTY_REC,
+    po.b AS NB_LIGNE_COMMANDE,
+    tx.c AS NB_TVA,
+    NVL(ia.item_total, 0) AS MONTANT_HT_A_PAYER,
+    tx.e AS TVA,
+    (NVL(ia.item_total, 0) * NVL(tx.tax_rate, 0) / 100 + NVL(ia.item_total, 0)) AS MONTANT_TTC_A_PAYER,
+    pp.paiement_partiel_possible AS PAIEMENT_PARTIEL_POSSIBLE
+FROM ap_invoices_all aia JOIN ap_suppliers asp ON asp.vendor_id = aia.vendor_id JOIN ap_supplier_sites_all apsa ON apsa.vendor_site_id = aia.vendor_site_id JOIN hr_all_organization_units houa ON houa.organization_id = aia.org_id JOIN ap_payment_schedules_all aps ON aps.invoice_id = aia.invoice_id LEFT JOIN holds h ON h.invoice_id = aia.invoice_id LEFT JOIN po_counts po ON po.invoice_id = aia.invoice_id LEFT JOIN tax_info tx ON tx.invoice_id = aia.invoice_id LEFT JOIN item_amounts ia ON ia.invoice_id = aia.invoice_id LEFT JOIN paiement_possible pp ON pp.invoice_id = aia.invoice_id WHERE aia.amount_paid = 0 AND h.date_mise_litige > TO_DATE('01-09-2024', 'DD-MM-YYYY') AND pp.paiement_partiel_possible = 'Oui' AND EXISTS (SELECT 1 FROM gl_code_combinations gcc0597 WHERE gcc0597.code_combination_id = aia.accts_pay_code_combination_id AND gcc0597.segment1 = '0597') /* FILTRE SOCIETE 0597 */

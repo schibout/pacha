@@ -1,0 +1,8 @@
+    select receipt_num AS RECEIPT_NUM,
+    document_num AS COMMANDE,
+    message_text
+ AS MOTIF
+from dka_iporec_interface dih, dka_program_messages dpm
+where to_char(dih.record_id) = to_char(dpm.table_id)
+and dpm.table_name ='DKA_IPOREC_INTERFACE'
+and (EXISTS (SELECT 1 FROM po_distributions_all pda0597, gl_code_combinations gcc0597 WHERE pda0597.po_distribution_id = dih.po_distribution_id AND gcc0597.code_combination_id = pda0597.code_combination_id AND gcc0597.segment1 = '0597') OR (dih.po_distribution_id IS NULL AND EXISTS (SELECT 1 FROM po_distributions_all pda0597, gl_code_combinations gcc0597 WHERE pda0597.line_location_id = dih.line_location_id AND gcc0597.code_combination_id = pda0597.code_combination_id AND gcc0597.segment1 = '0597')) OR (dih.po_distribution_id IS NULL AND dih.line_location_id IS NULL AND EXISTS (SELECT 1 FROM po_headers_all pha0597, po_distributions_all pda0597, gl_code_combinations gcc0597 WHERE pha0597.segment1 = dih.document_num AND pha0597.org_id = dih.org_id AND pda0597.po_header_id = pha0597.po_header_id AND gcc0597.code_combination_id = pda0597.code_combination_id AND gcc0597.segment1 = '0597')) OR (dih.po_distribution_id IS NULL AND dih.line_location_id IS NULL AND NOT EXISTS (SELECT 1 FROM po_headers_all pha0597 WHERE pha0597.segment1 = dih.document_num AND pha0597.org_id = dih.org_id) AND dih.org_id IN (SELECT DISTINCT pda.org_id FROM po_distributions_all pda, gl_code_combinations g WHERE pda.code_combination_id = g.code_combination_id AND g.segment1 = '0597'))) /* FILTRE SOCIETE 0597 */
